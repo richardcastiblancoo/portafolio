@@ -1,0 +1,111 @@
+---
+import type { Post } from "../lib/blog";
+import { formatDate, readingTime } from "../lib/blog";
+
+interface Props {
+  post: Post;
+  index?: number;
+}
+const { post, index = 0 } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+---
+
+<article class="post-card" data-reveal>
+  <div class="meta">
+    <span class="num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+    <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTime(post.body)} min de lectura</span>
+  </div>
+  <h3><a href={`/blog/${post.id}/`}>{title}</a></h3>
+  <p>{description}</p>
+  {tags.length > 0 && (
+    <ul class="tags" aria-label="Temas">
+      {tags.map((t) => <li>{t}</li>)}
+    </ul>
+  )}
+  <span class="read" aria-hidden="true">Leer artículo <span>→</span></span>
+</article>
+
+<style>
+  .post-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.8rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition:
+      transform 0.5s var(--ease),
+      border-color 0.4s;
+  }
+  .post-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212, 255, 58, 0.5);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .num {
+    font-weight: 800;
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  /* Toda la tarjeta es clicable sin anidar enlaces */
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: #d4d4d8;
+  }
+  .read {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .read span {
+    display: inline-block;
+    transition: transform 0.35s var(--ease);
+  }
+  .post-card:hover .read span {
+    transform: translateX(5px);
+  }
+</style>

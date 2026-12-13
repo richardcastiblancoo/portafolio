@@ -1,0 +1,272 @@
+---
+const links = [
+  { href: "/#projects", label: "Proyectos" },
+  { href: "/#servicios", label: "Servicios" },
+  { href: "/#resenas", label: "Reseñas" },
+  { href: "/blog", label: "Blog" },
+];
+---
+
+<nav class="nav" id="site-nav" aria-label="Navegación principal">
+  <a href="/" class="brand" aria-label="Richard Castiblanco, ir al inicio">
+    <span class="brand-mark" aria-hidden="true"><span>RC</span></span>
+    <span class="brand-text">
+      <span class="brand-name">Richard Castiblanco</span>
+      <span class="brand-role">Desarrollador web · UI/UX</span>
+    </span>
+  </a>
+
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav-links">
+    <span class="sr-only">Abrir menú</span>
+    <span class="bars" aria-hidden="true"></span>
+  </button>
+
+  <ul class="links" id="nav-links">
+    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    <li><a href="/#contacto" class="cta">Agendar cita</a></li>
+  </ul>
+</nav>
+
+<script>
+  const nav = document.getElementById("site-nav")!;
+  const btn = nav.querySelector<HTMLButtonElement>(".menu-btn")!;
+  const label = btn.querySelector(".sr-only")!;
+
+  const setOpen = (open: boolean) => {
+    nav.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    label.textContent = open ? "Cerrar menú" : "Abrir menú";
+  };
+  btn.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  nav.querySelectorAll(".links a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+
+  // Oculta la barra al bajar y la muestra al subir; fondo sólido tras el hero
+  let lastY = scrollY;
+  let ticking = false;
+  addEventListener(
+    "scroll",
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = scrollY;
+        nav.classList.toggle("scrolled", y > 40);
+        nav.classList.toggle("hidden", y > lastY && y > 400 && !nav.classList.contains("open"));
+        lastY = y;
+        ticking = false;
+      });
+    },
+    { passive: true },
+  );
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 4vw, 2.5rem);
+    transition:
+      transform 0.5s var(--ease),
+      background-color 0.4s ease,
+      border-color 0.4s ease;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.scrolled {
+    background: rgba(10, 10, 11, 0.72);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-color: var(--line);
+  }
+  .nav.hidden {
+    transform: translateY(-100%);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+  }
+  .brand-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    overflow: hidden;
+    transition:
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+  /* Punto de acento: firma visual del logo */
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: background-color 0.4s var(--ease);
+  }
+  .brand-mark span {
+    transition: transform 0.5s var(--ease);
+  }
+  .brand:hover .brand-mark {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .brand:hover .brand-mark::after {
+    background: var(--accent-ink);
+  }
+  .brand:hover .brand-mark span {
+    transform: translateY(-1px) scale(1.06);
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .brand-name {
+    font-weight: 800;
+    font-size: 0.98rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-role {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .links a {
+    display: block;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: color 0.25s ease, background-color 0.25s ease;
+  }
+  .links a:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .links .cta {
+    background: var(--accent);
+    color: var(--accent-ink);
+    margin-left: 0.5rem;
+    padding-inline: 1.1rem;
+  }
+  .links .cta:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+    filter: brightness(1.1);
+  }
+
+  .menu-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    position: relative;
+  }
+  .bars,
+  .bars::before,
+  .bars::after {
+    position: absolute;
+    left: 12px;
+    width: 18px;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: transform 0.3s var(--ease), opacity 0.2s;
+  }
+  .bars {
+    top: 21px;
+  }
+  .bars::before,
+  .bars::after {
+    content: "";
+    left: 0;
+  }
+  .bars::before {
+    top: -6px;
+  }
+  .bars::after {
+    top: 6px;
+  }
+  .open .bars {
+    background: transparent;
+  }
+  .open .bars::before {
+    transform: translateY(6px) rotate(45deg);
+  }
+  .open .bars::after {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  @media (max-width: 860px) {
+    .brand-role {
+      display: none;
+    }
+    .menu-btn {
+      display: block;
+    }
+    .links {
+      position: fixed;
+      inset: 72px 1rem auto 1rem;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+      padding: 0.75rem;
+      border-radius: var(--radius);
+      background: rgba(14, 14, 28, 0.96);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: opacity 0.3s ease, transform 0.3s var(--ease), visibility 0.3s;
+    }
+    .open .links {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .links a {
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+    }
+    .links .cta {
+      margin: 0.4rem 0 0;
+      text-align: center;
+    }
+  }
+</style>

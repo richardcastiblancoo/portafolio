@@ -1,0 +1,24 @@
+# Vuelve a desplegar el sitio en Vercel cada semana para refrescar
+# las reseñas de Google (las condiciones de Google piden no guardarlas más de 30 días).
+#
+# Configuración (una sola vez):
+#   1. Vercel → tu proyecto → Settings → Git → Deploy Hooks → crea uno para la rama "main".
+#   2. GitHub → repositorio → Settings → Secrets and variables → Actions →
+#      New repository secret: VERCEL_DEPLOY_HOOK = la URL del deploy hook.
+name: Redesplegar para actualizar reseñas
+
+on:
+  schedule:
+    - cron: "0 11 * * 1" # lunes 6:00 a. m. hora Colombia
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al Deploy Hook de Vercel
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "Falta el secreto VERCEL_DEPLOY_HOOK"; exit 1; fi
+          curl -fsS -X POST "$HOOK"

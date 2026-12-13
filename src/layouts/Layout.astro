@@ -1,99 +1,342 @@
 ---
-const { title = "Richard Castiblanco | Portafolio Web" } = Astro.props;
+import Nav from "../components/Nav.astro";
+import Analytics from "@vercel/analytics/astro";
+import SpeedInsights from "@vercel/speed-insights/astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: "website" | "article";
+  image?: string;
+  /** Esquemas JSON-LD adicionales para esta página (por ejemplo, un BlogPosting) */
+  schema?: Record<string, unknown>[];
+  publishedTime?: Date;
+}
+
+const {
+  title = "Richard Castiblanco | Desarrollador Web Full Stack y Diseñador UI/UX en Santa Marta",
+  description = "Richard Castiblanco, desarrollador web full stack y diseñador UI/UX en Santa Marta, Colombia. Creo páginas web, sistemas de reservas y aplicaciones a medida con Astro, React, PHP y MySQL.",
+  type = "website",
+  image,
+  schema = [],
+  publishedTime,
+} = Astro.props;
+
+// La URL base sale de `site` en astro.config.mjs (un solo lugar para cambiarla)
+const site = Astro.site!.href.replace(/\/$/, "");
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = image ? new URL(image, site).href : `${site}/og-image.jpg`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${site}/#person`,
+      name: "Richard Castiblanco",
+      url: site,
+      image: `${site}/fotorichard_1.jpg`,
+      jobTitle: "Desarrollador Web Full Stack y Diseñador UI/UX",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Santa Marta",
+        addressRegion: "Magdalena",
+        addressCountry: "CO",
+      },
+      knowsAbout: [
+        "Desarrollo web", "Diseño UI/UX", "JavaScript", "TypeScript", "React",
+        "Astro", "Tailwind CSS", "Node.js", "Python", "PHP", "MySQL", "SEO técnico",
+      ],
+      hasCredential: [
+        { "@type": "EducationalOccupationalCredential", name: "SQL Intermediate", recognizedBy: { "@type": "Organization", name: "Sololearn" } },
+        { "@type": "EducationalOccupationalCredential", name: "Web Development", recognizedBy: { "@type": "Organization", name: "Sololearn" } },
+        { "@type": "EducationalOccupationalCredential", name: "Fundamentos de Python 1", recognizedBy: { "@type": "Organization", name: "Cisco Networking Academy" } },
+        { "@type": "EducationalOccupationalCredential", name: "Angular", recognizedBy: { "@type": "Organization", name: "Sololearn" } },
+      ],
+      sameAs: [
+        "https://github.com/richardcastiblancoo",
+        "https://www.linkedin.com/in/richard-castiblanco-bab179245/",
+        "https://x.com/richard01065122",
+      ],
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${site}/#service`,
+      name: "Richard Castiblanco — Desarrollo y diseño web",
+      url: site,
+      image: ogImage,
+      founder: { "@id": `${site}/#person` },
+      areaServed: ["Santa Marta", "Colombia", "Remoto"],
+      address: { "@type": "PostalAddress", addressLocality: "Santa Marta", addressCountry: "CO" },
+      makesOffer: [
+        "Creación de páginas web",
+        "Diseño de páginas web UI/UX",
+        "Mantenimiento y optimización web",
+        "Asesoría y consultoría web",
+      ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
+    },
+    ...schema,
+    {
+      "@type": "WebSite",
+      "@id": `${site}/#website`,
+      url: site,
+      name: "Richard Castiblanco | Portafolio",
+      inLanguage: "es-CO",
+      publisher: { "@id": `${site}/#person` },
+    },
+  ],
+};
 ---
 
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Richard Castiblanco" />
+    <meta name="robots" content={Astro.url.pathname.startsWith("/404") ? "noindex" : "index, follow, max-image-preview:large"} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="geo.region" content="CO-MAG" />
+    <meta name="geo.placename" content="Santa Marta" />
     <meta name="generator" content={Astro.generator} />
-    <meta
-      name="description"
-      content="Soy un profesional altamente motivado, en constante desarrollo de mis habilidades y enfocado en el crecimiento continuo. Tengo plena confianza en mi capacidad para alcanzar nuevos desafíos, aportar soluciones innovadoras y seguir evolucionando en mi carrera."
-    />
-    <meta
-      name="keywords"
-      content="desarrollador web, diseñador ui ux, full stack developer, programador web, diseño de páginas web, desarrollo frontend, desarrollo backend, creación de sitios web, desarrollador web colombia, diseño web colombia, programador santa marta, desarrollador full stack santa marta, agencias de desarrollo santa marta, freelancer web colombia, servicios de programación colombia, experto en diseño web, consultor web, arquitecto de software, php, mysql, bases de datos, tailwind css, framework css, next.js, javascript, react, html5, css3, desarrollo a medida, páginas corporativas, tiendas virtuales, e-commerce, sistemas pos, punto de venta web, sistemas de reservas, booking engines, plataformas de alquiler turístico, software inmobiliario, integración api, google maps api, pasarelas de pago, autenticación oauth, integraciones de software, diseño responsivo, mobile first, optimización web, seo técnico, diseño ui ux, interfaces de usuario, experiencia de usuario, glassmorphism, diseño web moderno, dark mode ui, prototipado, figma, diseño interactivo, usabilidad web, desarrollo web caribe colombiano, programador freelance colombia, diseño web magdalena, paginas web santa marta, soporte tecnico web, mantenimiento de paginas web, hostinger colombia, despliegue de aplicaciones, control de versiones, github, aplicaciones web progresivas, pwa, single page applications, spa, desarrollo de software colombia, soluciones tecnologicas, automatizacion de procesos, paneles de administracion, dashboards, web apps, landing pages, páginas de aterrizaje, rediseño web, auditoria web, velocidad de carga web, wpo, seguridad web, certificados ssl, gestion de dominios, alojamiento web, programador php colombia, experto en tailwind, desarrollador nextjs colombia, diseño web profesional, diseño web para hoteles, paginas para apartamentos, software de gestion turistica, alquileres vacacionales, reservas en linea, motor de reservas, interfaces de alto impacto, diseño cinematográfico, ui de alto contraste, desarrollo agil, metodologias agiles, freelance frontend, freelance backend, programacion a la medida, desarrollo saas, software as a service, consultoria ux, arquitectura de la informacion, flujos de usuario, mockups, diseño de aplicaciones moviles, interfaces hibridas, integracion de correos, phpmailer, notificaciones web, soluciones digitales colombia"
-    />
-    <meta name="author" content="richard castiblanco" />
-    <meta name="robots" content="index, follow" />
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Portafolio web richard castiblanco" />
-    <meta
-      property="og:description"
-      content="Soy un profesional altamente motivado, en constante desarrollo de mis habilidades y enfocado en el crecimiento continuo. Tengo plena confianza en mi capacidad para alcanzar nuevos desafíos, aportar soluciones innovadoras y seguir evolucionando en mi carrera."
-    />
-    <meta
-      property="og:image"
-      content="https://richardcastiblanco.xyz/richi2.webp"
-    />
-    <meta
-      property="og:url"
-      content="https://www.facebook.com/richard.castiblanco.58/"
-    />
-    <meta property="og:type" content="website" />
+    <!-- Open Graph / redes sociales -->
+    <meta property="og:type" content={type} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="Richard Castiblanco" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vista previa del portafolio de Richard Castiblanco" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Portafolio web richard castiblanco" />
-    <meta
-      name="twitter:description"
-      content="Soy un profesional altamente motivado, en constante desarrollo de mis habilidades y enfocado en el crecimiento continuo. Tengo plena confianza en mi capacidad para alcanzar nuevos desafíos, aportar soluciones innovadoras y seguir evolucionando en mi carrera."
-    />
-    <meta name="twitter:image" content="https://richardcastiblanco.xyz/richi2.webp" />
     <meta name="twitter:site" content="@richard01065122" />
-    <!-- -->
-    <link rel="icon" type="image/svg+xml" href="/codigo.png" />
+    <meta name="twitter:creator" content="@richard01065122" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Para agentes de IA: resumen legible por máquinas -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen para agentes de IA (llms.txt)" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Blog de Richard Castiblanco" href="/rss.xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/png" href="/codigo.png" />
+    <link rel="apple-touch-icon" href="/codigo.png" />
+
+    <!-- Fuente: una sola petición, sin @import duplicado -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap"
     />
-    <title>{title}</title>
 
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: "Inter", sans-serif;
-        font-optical-sizing: auto;
-        font-weight: <weight>;
-        font-style: normal;
+    <!-- Activa el modo animado antes del primer pintado (evita parpadeos) -->
+    <script is:inline>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("motion");
       }
-      .scrollbar-hide::-webkit-scrollbar {
-        display: none;
-      }
+    </script>
 
-      .scrollbar-hide {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-
-      /* Custom Scrollbar */
-      ::-webkit-scrollbar {
-        width: 12px;
-      }
-
-      ::-webkit-scrollbar-track {
-        background: #f1f1f1;
-      }
-
-      ::-webkit-scrollbar-thumb {
-        background: #13a4ec;
-        border-radius: 0px;
-      }
-
-      ::-webkit-scrollbar-thumb:hover {
-        background: #0f8bc7;
-      }
-    </style>
-
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <Nav />
     <slot />
+    <script>
+      import "../scripts/motion";
+    </script>
+    <!-- Vercel: visitas (Web Analytics) y rendimiento real (Speed Insights) -->
+    <Analytics />
+    <SpeedInsights />
   </body>
 </html>
+
+<style is:global>
+  :root {
+    --bg: #0a0a0b;
+    --bg-2: #111113;
+    --surface: #141416;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #f5f5f2;
+    --muted: #a1a1a6;
+    --accent: #d4ff3a; /* lima eléctrico: un solo acento, sin degradados */
+    --accent-ink: #0a0a0b;
+    --radius: 18px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: -100px;
+    z-index: 1000;
+    background: var(--text);
+    color: var(--bg);
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Encabezados de sección compartidos */
+  .section {
+    padding: clamp(4.5rem, 10vw, 8rem) clamp(1.25rem, 4vw, 2rem);
+    background: var(--bg);
+    position: relative;
+  }
+  .section-head {
+    max-width: 1100px;
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+  }
+  .section-title {
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 900;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .section-title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .section-lead {
+    color: var(--muted);
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    line-height: 1.65;
+    max-width: 620px;
+    margin: 1.2rem 0 0;
+  }
+
+  /* Palabras divididas para animación de títulos */
+  .split-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+  }
+  .split-word > span {
+    display: inline-block;
+  }
+  /* El degradado del <em> debe pintarse en cada palabra dividida */
+  [data-split] em .split-word > span {
+    color: var(--accent);
+  }
+
+  /* Estado inicial de los elementos que aparecen con scroll (solo con animación activa) */
+  .motion [data-reveal] {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2a2e;
+    border-radius: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

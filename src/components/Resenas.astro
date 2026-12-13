@@ -1,0 +1,259 @@
+---
+import { getGoogleReviews } from "../lib/google-reviews";
+
+const data = await getGoogleReviews();
+const reviews = data.reviews.filter((r) => r.text.trim());
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(n));
+---
+
+<section class="section reviews" id="resenas" aria-labelledby="reviews-title">
+  <div class="section-head head-row">
+    <div>
+      <p class="eyebrow">Opiniones</p>
+      <h2 class="section-title" id="reviews-title" data-split>Lo que dicen <em>mis clientes</em></h2>
+    </div>
+
+    {reviews.length > 0 && (
+    <div class="summary" data-reveal>
+      <svg class="g-logo" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+        <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+      </svg>
+      <div>
+        <p class="summary-title">Reseñas de Google</p>
+        {
+          data.rating ? (
+            <p class="score">
+              <strong>{data.rating.toFixed(1)}</strong>
+              <span class="stars" aria-label={`${data.rating.toFixed(1)} de 5 estrellas`}>
+                {stars(data.rating).map((on) => <i class:list={{ on }} aria-hidden="true">★</i>)}
+              </span>
+              {data.total && <span class="total">({data.total})</span>}
+            </p>
+          ) : (
+            <p class="score muted">Google</p>
+          )
+        }
+      </div>
+    </div>
+    )}
+  </div>
+
+  {
+    reviews.length > 0 && (
+      <ul class="reviews-grid">
+        {reviews.map((r) => (
+          <li class="review" data-reveal>
+            <header>
+              {r.photo ? (
+                <img src={r.photo} alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              ) : (
+                <span class="avatar" aria-hidden="true">{r.author.charAt(0)}</span>
+              )}
+              <div>
+                {r.authorUrl ? (
+                  <a class="author" href={r.authorUrl} target="_blank" rel="noopener noreferrer nofollow">{r.author}</a>
+                ) : (
+                  <span class="author">{r.author}</span>
+                )}
+                {r.relativeTime && <time datetime={r.publishTime}>{r.relativeTime}</time>}
+              </div>
+            </header>
+            <span class="stars" aria-label={`${r.rating} de 5 estrellas`}>
+              {stars(r.rating).map((on) => <i class:list={{ on }} aria-hidden="true">★</i>)}
+            </span>
+            <blockquote>{r.text}</blockquote>
+            {r.googleUrl && (
+              <a class="more" href={r.googleUrl} target="_blank" rel="noopener noreferrer nofollow">Ver en Google ↗</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {reviews.length > 0 && (
+  <div class="actions" data-reveal>
+    {
+      data.writeReviewUrl && (
+        <a class="btn primary" href={data.writeReviewUrl} target="_blank" rel="noopener noreferrer">
+          Dejar una reseña en Google <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+    {
+      data.mapsUrl && (
+        <a class="btn ghost" href={data.mapsUrl} target="_blank" rel="noopener noreferrer">
+          Ver todas en Google Maps <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+  )}
+</section>
+
+<style>
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.3rem;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .summary p {
+    margin: 0;
+  }
+  .summary-title {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .score {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .score strong {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .score.muted {
+    font-weight: 700;
+  }
+  .total {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .stars {
+    display: inline-flex;
+    gap: 2px;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .stars i {
+    font-style: normal;
+    color: #3a3a40;
+  }
+  .stars i.on {
+    color: #fbbc04; /* amarillo de las estrellas de Google */
+  }
+
+  .reviews-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1.25rem;
+  }
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition:
+      transform 0.5s var(--ease),
+      border-color 0.4s;
+  }
+  .review:hover {
+    transform: translateY(-5px);
+    border-color: rgba(212, 255, 58, 0.45);
+  }
+  .review header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .review img,
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 900;
+  }
+  .author {
+    display: block;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  a.author:hover {
+    color: var(--accent);
+  }
+  .review time {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  blockquote {
+    margin: 0;
+    color: #d4d4d8;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 7;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .more {
+    margin-top: auto;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .actions {
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.95rem 1.6rem;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      transform 0.35s var(--ease),
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+  }
+  .primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .ghost {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .ghost:hover {
+    border-color: var(--accent);
+  }
+</style>

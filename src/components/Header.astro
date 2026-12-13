@@ -1,225 +1,408 @@
 ---
-// Hero.astro
+// Hero con revelado cinematográfico: las letras "RC" funcionan como ventana
+// a la escena y crecen con el scroll hasta llenar la pantalla (GSAP + ScrollTrigger).
+// Sin JavaScript o con "reducir movimiento" se muestra el hero estático completo.
 ---
 
-<header class="header">
-  <section class="hero">
-    <div class="hero-content">
-      <h1>
-        <span class="title-line">
-          DESARROLLADOR
-          <span class="profile-pic">
-            <img src="/fotorichard_1.jpg" alt="Richard C." />
-          </span>
-          WEB
-        </span>
-        <span class="title-line anim-text designer-color" data-animated
-          >DISEÑADOR UI — UX</span
-        >
-        <span class="title-line anim-text" data-animated>ENTUSIASTA TECH</span>
-      </h1>
-
-      <p class="subtitle">
-        Comprometido con la creación de productos innovadores, funcionales y
-        fáciles de usar para ayudar a las personas a convertir sus ideas en
-        experiencias digitales.
-      </p>
-
-      <div class="cta-buttons">
-        <a href="#projects" class="btn primary">Proyectos <span>→</span></a>
-        <a href="/cvrichard.pdf(1).pdf" target="_blank" class="btn secondary">
-          Descargar CV <span>⬇</span>
-        </a>
-      </div>
+<header class="hero" id="inicio">
+  <div class="stage">
+    <div class="scene" aria-hidden="true">
+      <div class="grid"></div>
+      <div class="glow"></div>
+      <div class="flash"></div>
+      <div class="shade"></div>
     </div>
-  </section>
+
+    <div class="hero-content">
+      <div class="hero-text">
+        <p class="kicker"><span class="dot" aria-hidden="true"></span> Santa Marta, Colombia · Disponible para proyectos</p>
+        <h1>
+          <span class="line">Desarrollador web</span>
+          <span class="line accent">Diseñador UI — UX</span>
+          <span class="line outline">Entusiasta tech</span>
+        </h1>
+        <p class="subtitle">
+          Comprometido con la creación de productos innovadores, funcionales y fáciles de usar
+          para ayudar a las personas a convertir sus ideas en experiencias digitales.
+        </p>
+        <div class="cta-buttons">
+          <a href="#projects" class="btn primary">Ver proyectos <span aria-hidden="true">→</span></a>
+          <a href="/cv-richard-castiblanco.pdf" target="_blank" rel="noopener" class="btn secondary" download="CV-Richard-Castiblanco.pdf">
+            Descargar CV <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+
+      <figure class="portrait">
+        <img
+          src="/img/richard-640.webp"
+          srcset="/img/richard-320.webp 320w, /img/richard-640.webp 640w"
+          sizes="(max-width: 860px) 160px, 360px"
+          width="640"
+          height="857"
+          alt="Retrato de Richard Castiblanco, desarrollador web"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <figcaption>
+          <strong>Richard Castiblanco</strong>
+          <span>Full Stack · UI/UX</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <!-- Capa del revelado: un velo oscuro con "RC" recortado -->
+    <svg class="mask-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="rc-mask" maskUnits="userSpaceOnUse" x="-8000" y="-8000" width="17600" height="16900">
+          <rect x="-8000" y="-8000" width="17600" height="16900" fill="white"></rect>
+          <g class="mask-intro"><g class="mask-text">
+            <text x="800" y="470" text-anchor="middle" dominant-baseline="central" font-family="Inter, system-ui, sans-serif" font-weight="900" font-size="640" letter-spacing="-40" fill="black">RC</text>
+          </g></g>
+        </mask>
+      </defs>
+      <rect class="veil" x="-8000" y="-8000" width="17600" height="16900" fill="#0a0a0b" mask="url(#rc-mask)"></rect>
+    </svg>
+
+    <div class="intro-caption" aria-hidden="true">
+      <span>Richard Castiblanco</span>
+      <span>Portafolio · {new Date().getFullYear()}</span>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>Desliza</span>
+      <i></i>
+    </div>
+  </div>
 </header>
 
-<script>
-  const initAnimation = () => {
-    const elements = document.querySelectorAll("[data-animated]");
-    elements.forEach((el) => {
-      const text = el.textContent?.trim() || "";
-      el.textContent = "";
-      const fragment = document.createDocumentFragment();
-
-      text.split("").forEach((char, i) => {
-        const span = document.createElement("span");
-        span.textContent = char === " " ? "\u00A0" : char;
-        span.className = "letter";
-        span.style.setProperty("--d", `${i * 0.05}s`);
-        fragment.appendChild(span);
-      });
-      el.appendChild(fragment);
-    });
-  };
-
-  initAnimation();
-</script>
-
 <style>
-  .header {
-    background-color: #0a0a1a;
-    min-height: 100vh;
-    color: white;
-    padding: 1rem;
+  .hero {
     position: relative;
+    background: var(--bg);
+  }
+  .stage {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
     overflow: hidden;
     display: flex;
     align-items: center;
-    justify-content: center;
   }
 
-  .header::before {
-    content: "";
+  /* ---------- Escena de fondo ---------- */
+  .scene {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .grid {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(#ffffff0d 1px, transparent 1px),
-      linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
-    background-size: 30px 30px;
-    opacity: 0.3;
-    pointer-events: none;
+      linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 70% 50%, #000 20%, transparent 70%);
   }
-
-  .hero {
-    width: 100%;
-    z-index: 5;
-    display: flex;
-    justify-content: center;
+  /* Un solo foco de luz detrás del retrato, discreto */
+  .glow {
+    position: absolute;
+    width: 42vmax;
+    height: 42vmax;
+    right: 4vw;
+    top: 50%;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 255, 58, 0.16), transparent 65%);
   }
-
-  .hero-content {
-    text-align: center;
-    max-width: 900px;
-    width: 100%;
-    padding: 0 1rem;
-  }
-
-  h1 {
-    font-size: clamp(2.2rem, 8vw, 4.5rem);
-    line-height: 1.1;
-    margin-bottom: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  .title-line {
-    display: block;
-    margin-bottom: 0.5rem;
-  }
-
-  .designer-color {
-    color: #6b6bff;
-  }
-
-  /* --- ANIMACIÓN LETRA POR LETRA --- */
-  .anim-text :global(.letter) {
-    display: inline-block;
+  /* Color sólido que se ve a través de "RC" durante la intro */
+  .flash {
+    position: absolute;
+    inset: 0;
+    background-color: var(--accent);
+    background-image:
+      linear-gradient(rgba(10, 10, 11, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10, 10, 11, 0.12) 1px, transparent 1px);
+    background-size: 56px 56px;
     opacity: 0;
-    transform: translateY(10px);
-    filter: blur(5px);
-    animation: revealLetter 0.5s var(--d) forwards ease-out;
+    visibility: hidden;
+  }
+  :global(.motion) .flash {
+    opacity: 1;
+    visibility: visible;
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 70%, var(--bg));
   }
 
-  @keyframes revealLetter {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
+  /* ---------- Contenido ---------- */
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 7rem clamp(1.25rem, 4vw, 2.5rem) 5rem;
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #e6e6f5;
+    backdrop-filter: blur(8px);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3ee08f;
+    box-shadow: 0 0 0 0 rgba(62, 224, 143, 0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 10px rgba(62, 224, 143, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(62, 224, 143, 0);
     }
   }
 
+  h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.3rem, 4.4vw, 4rem);
+    line-height: 0.95;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+  }
+  .line {
+    display: block;
+    padding-top: 0.1em; /* deja espacio a la tilde de la Ñ */
+  }
+  .accent {
+    color: var(--accent);
+  }
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.75);
+  }
   .subtitle {
-    font-size: clamp(1rem, 2vw, 1.2rem);
-    color: #a0a0a0;
-    margin-bottom: 3rem;
-    max-width: 650px;
-    margin-inline: auto;
-    line-height: 1.6;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    line-height: 1.7;
+    color: #cfcfd2;
+    max-width: 560px;
+    margin: 0 0 2.2rem;
   }
 
   .cta-buttons {
     display: flex;
-    gap: 1.5rem;
-    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
-
   .btn {
-    padding: 1rem 2.2rem;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    gap: 0.6rem;
+    padding: 1rem 1.7rem;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease),
+      background-color 0.3s;
   }
-
+  .btn span {
+    transition: transform 0.35s var(--ease);
+  }
+  .btn:hover span {
+    transform: translateX(4px);
+  }
   .primary {
-    background-color: #6b6bff;
-    color: white;
-    box-shadow: 0 4px 15px rgba(107, 107, 255, 0.3);
+    background: var(--accent);
+    color: var(--accent-ink);
   }
-
+  .primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px -12px rgba(212, 255, 58, 0.55);
+  }
   .secondary {
-    border: 2px solid #6b6bff;
-    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+  }
+  .secondary:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.12);
   }
 
-  .btn:hover {
-    transform: translateY(-5px);
-    filter: brightness(1.1);
-  }
-
-  .profile-pic {
-    display: inline-block;
-    width: clamp(50px, 12vw, 80px);
-    height: clamp(50px, 12vw, 80px);
-    vertical-align: middle;
-    margin: 0 10px;
+  .portrait {
+    margin: 0;
+    justify-self: end;
     position: relative;
-    top: -2px;
+    width: min(360px, 100%);
+    aspect-ratio: 3 / 4;
+    border-radius: 24px;
+    isolation: isolate;
   }
-
-  .profile-pic img {
+  /* Marco desplazado en color de acento */
+  .portrait::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2px solid var(--accent);
+    border-radius: inherit;
+    transform: translate(16px, 16px);
+    transition: transform 0.6s var(--ease);
+  }
+  .portrait:hover::before {
+    transform: translate(8px, 8px);
+  }
+  .portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 50%;
-    border: 3px solid #6b6bff;
+    border-radius: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .portrait figcaption {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0.8rem 1rem;
+    border-radius: 16px;
+    background: rgba(10, 10, 11, 0.65);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+  }
+  .portrait figcaption span {
+    color: var(--muted);
+    font-size: 0.85rem;
   }
 
-  /* --- AJUSTES MÓVIL (Botones más pequeños aquí) --- */
-  @media (max-width: 640px) {
-    h1 {
-      font-size: 2.5rem;
-      padding: 0 0.5rem;
+  /* ---------- Capa de revelado (solo con animación) ---------- */
+  .mask-layer,
+  .intro-caption,
+  .scroll-hint {
+    display: none;
+  }
+  :global(.motion) .mask-layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+  }
+  :global(.motion) .hero-content {
+    visibility: hidden;
+  }
+  :global(.motion) .intro-caption {
+    display: flex;
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    bottom: 2rem;
+    justify-content: space-between;
+    padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  :global(.motion) .scroll-hint {
+    display: flex;
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    bottom: 1.6rem;
+    transform: translateX(-50%);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #fff;
+    pointer-events: none;
+  }
+  .scroll-hint i {
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(#fff, transparent);
+    animation: drip 1.8s var(--ease) infinite;
+    transform-origin: top;
+  }
+  @keyframes drip {
+    0% {
+      transform: scaleY(0);
     }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
 
+  @media (max-width: 860px) {
+    .hero-content {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding-top: 6.5rem;
+    }
+    .portrait {
+      order: -1;
+      justify-self: center;
+      width: 160px;
+      border-radius: 50%;
+      aspect-ratio: 1;
+    }
+    .portrait::before {
+      transform: translate(8px, 8px);
+    }
+    .portrait img {
+      border-radius: 50%;
+      object-position: top;
+    }
+    .portrait figcaption {
+      display: none;
+    }
     .subtitle {
-      font-size: 1rem;
-      padding: 0 1rem;
-      margin-bottom: 2rem;
+      margin-inline: auto;
     }
-
     .cta-buttons {
-      flex-direction: column; /* Apilados pero más compactos */
-      align-items: center;
-      gap: 0.8rem;
-    }
-
-    .btn {
-      width: auto;
-      min-width: 220px; /* Ancho controlado */
-      padding: 0.7rem 1.4rem; /* Padding reducido */
-      font-size: 0.95rem; /* Fuente más pequeña */
-      border-radius: 10px;
       justify-content: center;
     }
-
-    .profile-pic {
-      margin: 0 5px;
+    :global(.motion) .intro-caption span:last-child {
+      display: none;
+    }
+    :global(.motion) .intro-caption {
+      bottom: 6.5rem;
+      justify-content: center;
     }
   }
 </style>

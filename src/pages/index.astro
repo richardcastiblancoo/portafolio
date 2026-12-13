@@ -5,18 +5,22 @@ import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
 import Certificates from '../components/Certificates.astro';
 import Footer from '../components/Footer.astro';
+import Services from '../components/Services.astro';
 import Formulario from '../components/Formulario.astro';
-import Reseñas from '../components/Reseñas.astro';
+import Resenas from '../components/Resenas.astro';
+import Blog from '../components/Blog.astro';
 ---
 
 <Layout>
 	<Header />
-	<main>
+	<main id="main">
 		<Projects />
+		<Services />
 		<Skills />
 		<Certificates />
+		<Resenas />
+		<Blog />
 		<Formulario />
-		<Reseñas />
 	</main>
 	<Footer />
 </Layout>

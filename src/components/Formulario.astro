@@ -5,9 +5,10 @@
 ---
 
 <section class="contact-section" id="contacto">
-  <div class="form-container">
+  <div class="form-container" data-reveal>
     <div class="form-header">
-      <h2>Agendar Cita</h2>
+      <p class="eyebrow">Contacto</p>
+      <h2 data-split>Agendar <em>cita</em></h2>
       <p>Rellena el formulario para agendar una cita para el diseño o página web de tu negocio. Estaré encantado de ayudarte a crecer.</p>
     </div>
 
@@ -36,8 +37,8 @@
         <div class="input-wrapper">
           <select id="servicio" name="servicio" required>
             <option value="" disabled selected>Selecciona un servicio</option>
-            <option value="Diseño de Página Web">Creacion de Página Web</option>
-            <option value="Diseño Gráfico / Branding">Diseño de Página Web</option>
+            <option value="Creación de Página Web">Creación de Página Web</option>
+            <option value="Diseño de Página Web (UI/UX)">Diseño de Página Web (UI/UX)</option>
             <option value="Mantenimiento / Optimización">Mantenimiento / Optimización</option>
             <option value="Asesoría / Consultoría">Asesoría / Consultoría</option>
             <option value="Otro">Otro servicio</option>
@@ -61,35 +62,28 @@
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('whatsapp-form');
-    
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        // Reemplaza este número por tu número de WhatsApp real (incluye código de país, ej: 57 para Colombia)
-        const numeroWhatsApp = "573025453611"; 
-        
-        // Obtener los valores del formulario
-        const nombre = document.getElementById('nombre').value;
-        const email = document.getElementById('email').value;
-        const servicio = document.getElementById('servicio').value;
-        const mensaje = document.getElementById('mensaje').value;
-        
-        // Construir el mensaje formateado para WhatsApp
-        const textoWhatsApp = `¡Hola Richard! 👋%0A%0AMi nombre es *${nombre}*.%0AMi correo: ${email}%0A%0AEstoy interesado/a en el servicio de: *${servicio}*.%0A%0A*Detalles del proyecto:*%0A${mensaje}`;
-        
-        // Crear la URL de redirección a WhatsApp
-        const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${textoWhatsApp}`;
-        
-        // Abrir en una nueva pestaña
-        window.open(urlWhatsApp, '_blank');
-        
-        // Opcional: resetear el formulario después de enviar
-        // form.reset();
-      });
-    }
+  const form = document.getElementById("whatsapp-form") as HTMLFormElement | null;
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const numeroWhatsApp = "573025453611";
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? "").trim();
+
+    const texto = [
+      "¡Hola Richard! 👋",
+      "",
+      `Mi nombre es *${get("nombre")}*.`,
+      `Mi correo: ${get("email")}`,
+      "",
+      `Estoy interesado/a en el servicio de: *${get("servicio")}*.`,
+      "",
+      "*Detalles del proyecto:*",
+      get("mensaje"),
+    ].join("\n");
+
+    // encodeURIComponent evita que caracteres como & o # corten el mensaje
+    window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
   });
 </script>
 
@@ -99,12 +93,11 @@
     justify-content: center;
     align-items: center;
     padding: 5rem 1.5rem;
-    background-color: #0a0a1a;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: var(--bg);
   }
 
   .form-container {
-    background: #151525;
+    background: var(--surface);
     max-width: 650px;
     width: 100%;
     border-radius: 20px;
@@ -118,8 +111,17 @@
     margin-bottom: 3rem;
   }
 
+  .form-header .eyebrow {
+    justify-content: center;
+  }
+  .form-header h2 em {
+    font-style: normal;
+    color: var(--accent);
+  }
   .form-header h2 {
-    font-size: 2.25rem;
+    margin-top: 0;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 5vw, 3rem);
     color: white;
     margin-bottom: 0.75rem;
     font-weight: 800;
@@ -166,7 +168,7 @@
     border-radius: 12px;
     font-size: 1rem;
     color: white;
-    background-color: #0a0a1a;
+    background-color: var(--bg);
     transition: all 0.3s ease;
     box-sizing: border-box;
     font-family: inherit;
@@ -182,9 +184,9 @@
   .form-group select:focus,
   .form-group textarea:focus {
     outline: none;
-    border-color: #25d366; /* Verde de WhatsApp */
-    background-color: #0a0a1a;
-    box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.1);
+    border-color: var(--accent);
+    background-color: var(--bg);
+    box-shadow: 0 0 0 4px rgba(212, 255, 58, 0.12);
   }
 
   .form-group input::placeholder,
@@ -202,7 +204,7 @@
   }
 
   .form-group select option {
-    background-color: #151525;
+    background-color: var(--surface);
     color: white;
   }
 
@@ -221,8 +223,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    background-color: #25d366; /* Verde de WhatsApp */
-    color: #0a0a1a; /* Texto oscuro para contrastar con el verde */
+    background-color: var(--accent);
+    color: var(--accent-ink);
     font-size: 1.125rem;
     font-weight: 700;
     padding: 1.125rem;
@@ -235,8 +237,8 @@
   }
 
   .submit-btn:hover {
-    background-color: #128c7e; /* Hover verde oscuro de WhatsApp */
-    color: white;
+    background-color: #e4ff7a;
+    color: var(--accent-ink);
     transform: translateY(-2px);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
   }

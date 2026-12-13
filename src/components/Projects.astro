@@ -1,233 +1,231 @@
 ---
-const projects = [
- 
+interface Project {
+  title: string;
+  description: string;
+  image: string;
+  width: number;
+  height: number;
+  tags: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+}
+
+const projects: Project[] = [
   {
-    title: "santamartabeachfront",
+    title: "Santa Marta Beachfront",
     description:
-      "santamartabeachfront para promocionar apartamentos",
-    image: "/logo-def-Photoroom.png",
-    tags: ["html", "css", "js", "php", "mysql"],
+      "Sitio para promocionar y reservar apartamentos frente al mar en Santa Marta, con catálogo de propiedades y gestión de contenido.",
+    image: "/img/santamartabeachfront.webp",
+    width: 350,
+    height: 350,
+    tags: ["HTML", "CSS", "JavaScript", "PHP", "MySQL"],
     liveUrl: "https://santamartabeachfront.com/",
   },
- 
 ];
 ---
 
-<section class="projects" id="projects">
-  <div class="container">
-    <h2 class="section-title">Mis Proyectos</h2>
+<section class="section projects" id="projects" aria-labelledby="projects-title">
+  <div class="section-head">
+    <p class="eyebrow">Trabajo seleccionado</p>
+    <h2 class="section-title" id="projects-title" data-split>Mis <em>proyectos</em></h2>
+    <p class="section-lead" data-reveal>
+      Sitios reales en producción, pensados para convertir visitas en clientes.
+    </p>
+  </div>
 
-    <div class="projects-grid">
-      {
-        projects.map((project) => (
-          <article class="project-card">
-            <div class="project-image">
-              <img src={project.image} alt={project.title} />
-              <div class="project-overlay">
-                <div class="project-links">
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-link"
-                    aria-label="Github"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                  </a>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-link"
-                    aria-label="Live Demo"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      <polyline points="15 3 21 3 21 9" />
-                      <line x1="10" y1="14" x2="21" y2="3" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
+  <div class="projects-grid">
+    {
+      projects.map((project, i) => (
+        <article class="project-card" data-reveal>
+          <a
+            class="project-media"
+            href={project.liveUrl ?? project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Abrir ${project.title} en una pestaña nueva`}
+          >
+            <img
+              src={project.image}
+              alt={`Logo del proyecto ${project.title}`}
+              width={project.width}
+              height={project.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="project-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          </a>
+
+          <div class="project-content">
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            <ul class="project-tags" aria-label="Tecnologías">
+              {project.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+            <div class="project-links">
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="link">
+                  Ver sitio en vivo <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {project.githubUrl && (
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class="link ghost">
+                  Código en GitHub <span aria-hidden="true">↗</span>
+                </a>
+              )}
             </div>
+          </div>
+        </article>
+      ))
+    }
 
-            <div class="project-content">
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-
-              <div class="project-tags">
-                {project.tags.map((tag) => (
-                  <span class="tag">{tag}</span>
-                ))}
-              </div>
-            </div>
-          </article>
-        ))
-      }
-    </div>
+    <a class="project-card next" href="#contacto" data-reveal>
+      <span class="plus" aria-hidden="true">+</span>
+      <strong>¿Tu proyecto es el siguiente?</strong>
+      <span>Cuéntame tu idea y la convertimos en un sitio rápido y memorable.</span>
+      <span class="link">Agendar cita <span aria-hidden="true">→</span></span>
+    </a>
   </div>
 </section>
 
 <style>
-  .projects {
-    background-color: #0a0a1a;
-    padding: 5rem 0;
-  }
-
-  .container {
-    max-width: 1100px; /* Ancho suficiente para verlos de izq a der */
-    margin: 0 auto;
-    padding: 0 2rem;
-  }
-
-  .section-title {
-    color: white;
-    font-size: 2.5rem;
-    margin-bottom: 3rem;
-    text-align: center;
-  }
-
   .projects-grid {
+    max-width: 1100px;
+    margin: 0 auto;
     display: grid;
-    /* Esto organiza los elementos en columnas de izquierda a derecha automáticamente */
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 1.5rem;
   }
 
   .project-card {
-    background: #151525;
-    border-radius: 1rem;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    height: 100%;
+    position: relative;
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  .project-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    border-color: #646cff;
-  }
-
-  .project-image {
-    position: relative;
-    aspect-ratio: 10/9;
+    border-radius: var(--radius);
     overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition:
+      transform 0.5s var(--ease),
+      border-color 0.4s ease,
+      box-shadow 0.5s var(--ease);
+  }
+  .project-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212, 255, 58, 0.5);
+    box-shadow: 0 30px 60px -30px rgba(212, 255, 58, 0.25);
   }
 
-  .project-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .project-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), transparent 65%),
+      var(--bg-2);
   }
-
-  .project-overlay {
+  .project-media img {
+    width: 52%;
+    height: auto;
+    transition: transform 0.8s var(--ease);
+  }
+  .project-card:hover .project-media img {
+    transform: scale(1.07);
+  }
+  .project-index {
     position: absolute;
-    inset: 0;
-    background: rgba(10, 10, 26, 0.85);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  .project-card:hover .project-overlay {
-    opacity: 1;
+    top: 1rem;
+    left: 1.2rem;
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: rgba(255, 255, 255, 0.6);
   }
 
   .project-content {
-    padding: 1.5rem;
-    flex-grow: 1;
+    padding: 1.6rem;
     display: flex;
     flex-direction: column;
+    gap: 1rem;
+    flex: 1;
   }
-
   .project-content h3 {
-    color: white;
-    font-size: 1.25rem;
-    margin-bottom: 0.75rem;
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
   }
-
   .project-content p {
-    color: #a0a0a0;
-    font-size: 0.95rem;
-    margin-bottom: 1.5rem;
-    line-height: 1.6;
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.65;
   }
-
   .project-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-
-  .tag {
-    background: rgba(100, 108, 255, 0.1);
-    border: 1px solid #646cff;
-    color: #646cff;
-    padding: 0.2rem 0.7rem;
-    border-radius: 2rem;
-    font-size: 0.75rem;
+  .project-tags li {
+    font-size: 0.78rem;
     font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d6d6ea;
   }
-
   .project-links {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: auto;
   }
-
-  .btn-link {
-    color: white;
-    background: #646cff;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    display: flex;
+  .link {
+    display: inline-flex;
     align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--accent);
+  }
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .next {
     justify-content: center;
-    transition: transform 0.2s ease;
+    gap: 0.9rem;
+    padding: 2.5rem;
+    min-height: 320px;
+    text-decoration: none;
+    border-style: dashed;
+    background: transparent;
   }
-
-  .btn-link:hover {
-    transform: scale(1.1);
-    background: #535bf2;
+  .next strong {
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
   }
-
-  /* Media Queries para que siga funcionando en móviles */
-  @media (max-width: 992px) {
-    .projects-grid {
-      grid-template-columns: repeat(2, 1fr); /* 2 columnas en tablets */
-    }
+  .next > span:not(.link):not(.plus) {
+    color: var(--muted);
+    line-height: 1.6;
   }
-
-  @media (max-width: 600px) {
-    .projects-grid {
-      grid-template-columns: 1fr; /* 1 columna en celulares */
-    }
-    .container {
-      padding: 0 1.5rem;
-    }
+  .plus {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 1.8rem;
+    font-weight: 300;
+    transition: transform 0.6s var(--ease);
+  }
+  .next:hover .plus {
+    transform: rotate(90deg);
   }
 </style>

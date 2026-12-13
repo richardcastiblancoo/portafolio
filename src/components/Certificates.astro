@@ -1,73 +1,243 @@
 ---
+// Las imágenes NO se descargan al abrir la página: cada certificado se carga
+// cuando está a punto de entrar en pantalla (IntersectionObserver) y aparece
+// con un fundido sobre un esqueleto animado. Sin JS se usa loading="lazy".
+const certificates = [
+  { file: "web-dev", title: "Web Development", issuer: "Sololearn", date: "Julio 2024", w: 1754, h: 1238 },
+  { file: "sql-dev", title: "SQL Intermediate", issuer: "Sololearn", date: "Octubre 2024", w: 1754, h: 1238 },
+  { file: "py-dev", title: "Fundamentos de Python 1", issuer: "Cisco Networking Academy", date: "Octubre 2024", w: 1237, h: 844 },
+  { file: "angular--dev", title: "Angular", issuer: "Sololearn · Google", date: "Julio 2025", w: 1754, h: 1238 },
+];
+const sizes = "(max-width: 700px) 92vw, 540px";
 ---
 
-<section class="certificates">
-    <h2>Certificados</h2>
-    <p>Explora mi trayectoria de aprendizaje a través de los certificados que he obtenido.</p>
-    
-    <div class="certificates-grid">
-        <div class="certificate-card">
-            <img src="/sql-dev.webp" alt="Certificado INA" />
-        </div>
-        <div class="certificate-card">
-            <img src="/web-dev.webp" alt="Certificado INA" />
-        </div>
-        <div class="certificate-card">
-            <img src="/py-dev.webp" alt="Certificado INA" />
-        </div>
-        <div class="certificate-card">
-            <img src="/angular--dev.webp" alt="Certificado INA" />
-        </div>
-    </div>
+<section class="section certificates" id="certificados" aria-labelledby="cert-title">
+  <div class="section-head">
+    <p class="eyebrow">Formación</p>
+    <h2 class="section-title" id="cert-title" data-split>Mis <em>certificados</em></h2>
+    <p class="section-lead" data-reveal>
+      Explora mi trayectoria de aprendizaje a través de los certificados que he obtenido. Toca uno para verlo en grande.
+    </p>
+  </div>
+
+  <ul class="certificates-grid">
+    {
+      certificates.map((c) => (
+        <li class="certificate-card" data-reveal>
+          <button
+            type="button"
+            class="cert-open"
+            data-full={`/${c.file}.webp`}
+            data-title={c.title}
+            aria-label={`Ver certificado ${c.title} en grande`}
+          >
+            <span class="cert-frame" style={`aspect-ratio:${c.w}/${c.h}`}>
+              <img
+                class="lazy-cert"
+                data-src={`/img/${c.file}-900.webp`}
+                data-srcset={`/img/${c.file}-480.webp 480w, /img/${c.file}-900.webp 900w`}
+                sizes={sizes}
+                width={c.w}
+                height={c.h}
+                alt={`Certificado ${c.title} otorgado a Richard Castiblanco por ${c.issuer}`}
+                decoding="async"
+              />
+              <noscript>
+                <img
+                  src={`/img/${c.file}-900.webp`}
+                  width={c.w}
+                  height={c.h}
+                  alt={`Certificado ${c.title} otorgado a Richard Castiblanco por ${c.issuer}`}
+                  loading="lazy"
+                />
+              </noscript>
+            </span>
+          </button>
+          <div class="cert-info">
+            <h3>{c.title}</h3>
+            <p>{c.issuer} · <time>{c.date}</time></p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-title">
+    <form method="dialog">
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <h3 id="lightbox-title" class="sr-only"></h3>
+    <img alt="" decoding="async" />
+  </dialog>
 </section>
 
+<script>
+  // ---------- Carga diferida mientras se hace scroll ----------
+  const imgs = document.querySelectorAll<HTMLImageElement>("img.lazy-cert");
+
+  const load = (img: HTMLImageElement) => {
+    const frame = img.closest(".cert-frame");
+    img.addEventListener("load", () => frame?.classList.add("loaded"), { once: true });
+    img.addEventListener("error", () => frame?.classList.add("loaded"), { once: true });
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src!;
+  };
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          load(entry.target as HTMLImageElement);
+          obs.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "200px 0px" }, // empieza a descargar justo antes de que se vea
+    );
+    imgs.forEach((img) => io.observe(img));
+  } else {
+    imgs.forEach(load);
+  }
+
+  // ---------- Visor a pantalla completa ----------
+  const dialog = document.querySelector<HTMLDialogElement>(".lightbox")!;
+  const big = dialog.querySelector("img")!;
+  const heading = dialog.querySelector("h3")!;
+
+  document.querySelectorAll<HTMLButtonElement>(".cert-open").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      big.src = btn.dataset.full!;
+      big.alt = btn.querySelector("img")?.alt ?? "";
+      heading.textContent = btn.dataset.title ?? "";
+      dialog.showModal();
+    }),
+  );
+  // Cerrar al hacer clic fuera de la imagen
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+</script>
+
 <style>
-    .certificates {
-        padding: 4rem 2rem;
-        background-color: #0a0a1a;
-        color: white;
-    }
+  .certificates-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 1.5rem;
+  }
+  .certificate-card {
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition:
+      transform 0.5s var(--ease),
+      border-color 0.4s;
+  }
+  .certificate-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212, 255, 58, 0.45);
+  }
 
-    h2 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-        text-align: center;
+  .cert-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .cert-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: linear-gradient(100deg, #151517 30%, #232327 50%, #151517 70%);
+    background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  .cert-frame.loaded {
+    animation: none;
+    background: #fff;
+  }
+  .cert-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity 0.7s ease,
+      transform 1s var(--ease);
+  }
+  .cert-frame.loaded img {
+    opacity: 1;
+    transform: none;
+  }
+  .cert-open:hover .cert-frame.loaded img {
+    transform: scale(1.03);
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
     }
+    to {
+      background-position: 0 0;
+    }
+  }
 
-    p {
-        text-align: center;
-        color: #888;
-        margin-bottom: 3rem;
-    }
+  .cert-info {
+    padding: 1.1rem 1.3rem 1.3rem;
+  }
+  .cert-info h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.1rem;
+  }
+  .cert-info p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
 
-    .certificates-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 2rem;
-        max-width: 1200px;
-        margin: 0 auto;
+  .lightbox {
+    max-width: min(1100px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    overflow: visible;
+  }
+  .lightbox::backdrop {
+    background: rgba(5, 5, 12, 0.85);
+    backdrop-filter: blur(6px);
+  }
+  .lightbox[open] {
+    animation: pop 0.4s var(--ease);
+  }
+  .lightbox img {
+    max-height: 92vh;
+    width: auto;
+    border-radius: 16px;
+  }
+  .close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
     }
-
-    .certificate-card {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
-        overflow: hidden;
-        transition: transform 0.3s ease;
-    }
-
-    .certificate-card:hover {
-        transform: translateY(-5px);
-    }
-
-    .certificate-card img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    @media (max-width: 768px) {
-        .certificates-grid {
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        }
-    }
+  }
 </style>

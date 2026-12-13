@@ -1,0 +1,88 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../../components/Footer.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getPosts } from "../../lib/blog";
+
+const posts = await getPosts();
+const site = Astro.site!.href.replace(/\/$/, "");
+
+const schema = [
+  {
+    "@type": "Blog",
+    "@id": `${site}/blog/#blog`,
+    url: `${site}/blog/`,
+    name: "Blog de Richard Castiblanco",
+    inLanguage: "es-CO",
+    author: { "@id": `${site}/#person` },
+    blogPost: posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.data.title,
+      url: `${site}/blog/${p.id}/`,
+      datePublished: p.data.pubDate.toISOString(),
+    })),
+  },
+];
+---
+
+<Layout
+  title="Blog | Richard Castiblanco — Páginas web, diseño y rendimiento"
+  description="Artículos y guías de Richard Castiblanco sobre creación de páginas web, diseño UI/UX, SEO y velocidad de carga para negocios."
+  schema={schema}
+>
+  <main id="main" class="section blog-page">
+    <div class="section-head">
+      <nav class="crumbs" aria-label="Ruta de navegación"><a href="/">Inicio</a> / <span>Blog</span></nav>
+      <p class="eyebrow">Ideas y guías</p>
+      <h1 class="section-title" data-split>Mi <em>blog</em></h1>
+      <p class="section-lead">
+        Consejos prácticos sobre páginas web, diseño y rendimiento para hacer crecer tu negocio.
+        También puedes seguirlo por <a href="/rss.xml">RSS</a>.
+      </p>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <div class="posts-grid">
+          {posts.map((post, i) => <PostCard post={post} index={i} />)}
+        </div>
+      ) : (
+        <p class="empty">Pronto publicaré el primer artículo.</p>
+      )
+    }
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .blog-page {
+    padding-top: 9rem;
+    min-height: 80vh;
+  }
+  .crumbs {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .section-lead a {
+    color: var(--accent);
+  }
+  .posts-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1.25rem;
+  }
+  .empty {
+    max-width: 1100px;
+    margin: 0 auto;
+    color: var(--muted);
+  }
+</style>

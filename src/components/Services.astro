@@ -1,0 +1,101 @@
+---
+const services = [
+  {
+    title: "Creación de páginas web",
+    text: "Sitios corporativos, landing pages y catálogos rápidos, adaptados a móviles y listos para posicionar en Google.",
+  },
+  {
+    title: "Diseño UI / UX",
+    text: "Interfaces claras y atractivas diseñadas en Figma, pensadas para que tus clientes encuentren lo que buscan.",
+  },
+  {
+    title: "Mantenimiento y optimización",
+    text: "Mejoro velocidad de carga, SEO técnico y seguridad para que tu sitio siga funcionando a su mejor nivel.",
+  },
+  {
+    title: "Asesoría y consultoría",
+    text: "Te acompaño a elegir la tecnología, el dominio y el alojamiento correctos para tu negocio.",
+  },
+];
+---
+
+<section class="section services" id="servicios" aria-labelledby="services-title">
+  <div class="section-head">
+    <p class="eyebrow">Qué hago</p>
+    <h2 class="section-title" id="services-title" data-split>Servicios para <em>tu negocio</em></h2>
+  </div>
+
+  <ol class="services-list">
+    {
+      services.map((s, i) => (
+        <li class="service" data-reveal>
+          <span class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .services-list {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .service {
+    position: relative;
+    display: grid;
+    grid-template-columns: 80px 1fr 1.2fr;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 2rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+  }
+  .service::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(212, 255, 58, 0.07);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease);
+  }
+  .service:hover::before {
+    transform: scaleX(1);
+  }
+  .num {
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+  .service h3 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.6vw, 2rem);
+    letter-spacing: -0.03em;
+    transition: transform 0.5s var(--ease);
+  }
+  .service:hover h3 {
+    transform: translateX(10px);
+  }
+  .service p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  @media (max-width: 760px) {
+    .service {
+      grid-template-columns: 48px 1fr;
+      gap: 0.6rem 1rem;
+    }
+    .service p {
+      grid-column: 2;
+    }
+  }
+</style>
