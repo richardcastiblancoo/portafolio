@@ -44,7 +44,7 @@ const schema = [
     {
       posts.length > 0 ? (
         <div class="posts-grid">
-          {posts.map((post, i) => <PostCard post={post} index={i} />)}
+          {posts.map((post, i) => <PostCard post={post} index={i} level={2} />)}
         </div>
       ) : (
         <p class="empty">Pronto publicaré el primer artículo.</p>

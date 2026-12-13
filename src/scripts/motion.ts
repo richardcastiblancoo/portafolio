@@ -51,9 +51,6 @@ function heroReveal() {
 /** Divide los títulos de sección en palabras que suben desde una máscara. */
 function splitTitles() {
   document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
-    const label = el.textContent?.trim() ?? "";
-    el.setAttribute("aria-label", label);
-
     // Recorre nodos para mantener <em> y demás etiquetas internas
     const wrapWords = (node: Node) => {
       [...node.childNodes].forEach((child) => {
@@ -64,7 +61,6 @@ function splitTitles() {
             if (/^\s+$/.test(part)) return frag.append(" ");
             const outer = document.createElement("span");
             outer.className = "split-word";
-            outer.setAttribute("aria-hidden", "true");
             const inner = document.createElement("span");
             inner.textContent = part;
             outer.append(inner);

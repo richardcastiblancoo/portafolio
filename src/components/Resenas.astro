@@ -27,7 +27,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
           data.rating ? (
             <p class="score">
               <strong>{data.rating.toFixed(1)}</strong>
-              <span class="stars" aria-label={`${data.rating.toFixed(1)} de 5 estrellas`}>
+              <span class="stars" role="img" aria-label={`${data.rating.toFixed(1)} de 5 estrellas`}>
                 {stars(data.rating).map((on) => <i class:list={{ on }} aria-hidden="true">★</i>)}
               </span>
               {data.total && <span class="total">({data.total})</span>}
@@ -61,7 +61,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
                 {r.relativeTime && <time datetime={r.publishTime}>{r.relativeTime}</time>}
               </div>
             </header>
-            <span class="stars" aria-label={`${r.rating} de 5 estrellas`}>
+            <span class="stars" role="img" aria-label={`${r.rating} de 5 estrellas`}>
               {stars(r.rating).map((on) => <i class:list={{ on }} aria-hidden="true">★</i>)}
             </span>
             <blockquote>{r.text}</blockquote>

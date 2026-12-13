@@ -5,8 +5,11 @@ import { formatDate, readingTime } from "../lib/blog";
 interface Props {
   post: Post;
   index?: number;
+  /** Nivel del título: h2 en /blog (debajo del h1), h3 dentro de una sección */
+  level?: 2 | 3;
 }
-const { post, index = 0 } = Astro.props;
+const { post, index = 0, level = 3 } = Astro.props;
+const Heading = level === 2 ? "h2" : "h3";
 const { title, description, pubDate, tags } = post.data;
 ---
 
@@ -17,7 +20,7 @@ const { title, description, pubDate, tags } = post.data;
     <span aria-hidden="true">·</span>
     <span>{readingTime(post.body)} min de lectura</span>
   </div>
-  <h3><a href={`/blog/${post.id}/`}>{title}</a></h3>
+  <Heading class="post-title"><a href={`/blog/${post.id}/`}>{title}</a></Heading>
   <p>{description}</p>
   {tags.length > 0 && (
     <ul class="tags" aria-label="Temas">
@@ -58,17 +61,17 @@ const { title, description, pubDate, tags } = post.data;
     color: var(--accent);
     margin-right: 0.4rem;
   }
-  h3 {
+  .post-title {
     margin: 0;
     font-size: 1.35rem;
     line-height: 1.25;
     letter-spacing: -0.02em;
   }
   /* Toda la tarjeta es clicable sin anidar enlaces */
-  h3 a {
+  .post-title a {
     text-decoration: none;
   }
-  h3 a::after {
+  .post-title a::after {
     content: "";
     position: absolute;
     inset: 0;
